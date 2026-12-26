@@ -1,4 +1,4 @@
-// chart-rc.js — Cálculos RC, gráfica V(t) y 3 KPIs (se actualizan al terminar la simulación)
+
 (() => {
   const inputMasa = document.getElementById("param-masa");
   const inputVelocidad = document.getElementById("param-velocidad");
@@ -32,7 +32,6 @@
     slider.style.setProperty("--fill-px", `${posicionCentroPx.toFixed(1)}px`);
   }
 
-// Solo actualiza el numerito y la barrita azul al mover los circulitos
   function actualizarBadgesYSliders() {
     if (valMasa && inputMasa) valMasa.textContent = parseFloat(inputMasa.value).toFixed(0);
     if (valVelocidad && inputVelocidad) valVelocidad.textContent = parseFloat(inputVelocidad.value).toFixed(0);
@@ -42,7 +41,7 @@
     [inputMasa, inputVelocidad, inputCapacitancia, inputResistencia].forEach(actualizarVisualSlider);
   }
 
-function formatearEnergiaKJ(joules) {
+  function formatearEnergiaKJ(joules) {
     return `${(joules / 1000).toFixed(2)} kJ`;
   }
 
@@ -55,13 +54,11 @@ function formatearEnergiaKJ(joules) {
     const energiaCineticaJ = 0.5 * m * v0 * v0;
     const tau = R * C;
 
-    // Reparto 50% energía recuperada / 50% pérdidas Joule (en Joules para cálculo de V, y mostrado en kJ)
     const energiaRecuperadaJ = energiaCineticaJ * 0.5;
     const perdidasJouleJ = energiaCineticaJ * 0.5;
 
     const voltajeFinal = Math.sqrt((2 * energiaRecuperadaJ) / Math.max(C, 0.01));
 
-    // Ventana temporal hasta 5*tau para apreciar toda la curva de carga V(t)
     const tiempoTotal = Math.max(tau * 5, 0.5);
     const numPuntos = 40;
     const etiquetasTiempo = [];
@@ -184,7 +181,6 @@ function formatearEnergiaKJ(joules) {
     actualizarKPIs(inicial);
   }
   
-  // Se llama SOLO después de presionar Simular Rendimiento y terminar la simulación
   function mostrarResultadosSimulacionRC() {
     const modelo = calcularModeloRC();
     actualizarKPIs(modelo);

@@ -21,7 +21,6 @@ body {
   min-height: 100vh;
 }
 
-/* DISTRIBUCIÓN PRINCIPAL: 2 columnas (Izquierda 55% / Derecha 45%) */
 .dashboard {
   display: grid;
   grid-template-columns: 1.25fr 0.75fr;
@@ -32,7 +31,6 @@ body {
   padding: 1.5rem;
 }
 
-/* COLUMNA IZQUIERDA: 2 cuadros uno debajo del otro */
 .panel-izquierdo {
   display: flex;
   flex-direction: column;
@@ -68,7 +66,6 @@ body {
   margin-top: 0.25rem;
 }
 
-/* Botón Principal */
 .btn-primary {
   width: 100%;
   padding: 0.9rem;
@@ -111,7 +108,6 @@ body {
   box-shadow: none;
 }
 
-/* COLUMNA DERECHA: Contenedor del SVG */
 .panel-derecho {
   position: relative;
   display: flex;
@@ -130,7 +126,6 @@ body {
   justify-content: center;
 }
 
-/* Asegura que tu SVG escale perfecto sin deformarse */
 .svg-wrapper svg {
   width: auto;
   height: 100%;
@@ -138,7 +133,6 @@ body {
   overflow: visible;
 }
 
-/* Leyenda flotante arriba a la derecha */
 .leyenda-flotante {
   position: absolute;
   top: 1rem;
@@ -182,8 +176,6 @@ body {
   }
 }
 
-/*NUEVO CODIGO PARA DISEÑO**************************************
-/* Sliders 2x2 dentro de .card-controles */
 .sliders-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -326,7 +318,6 @@ body {
   flex-shrink: 0;
 }
 
-/* Gráfica V(t) dentro de .card-resultados */
 .chart-legend-single {
   display: flex;
   align-items: center;
@@ -352,7 +343,6 @@ body {
   height: 100% !important;
 }
 
-/* 3 KPIs en fila dentro de .card-resultados */
 .kpis-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -393,7 +383,6 @@ body {
   }
 }
 
-/* Responsive para pantallas pequeñas */
 @media (max-width: 960px) {
   .dashboard {
     grid-template-columns: 1fr;
@@ -403,8 +392,6 @@ body {
   }
 }
 
-
-/*estilos de loader*/
 .app-loader {
   position: fixed;
   inset: 0;

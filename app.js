@@ -3,24 +3,21 @@ document.addEventListener("DOMContentLoaded", () => {
   const svg = document.querySelector("#vehiculo-container svg");
   const lucesDelanteras = document.getElementById("lucesdelanteras");
 
-  // 1. CREAR LOS HACES CÓNICOS Y DEGRADADOS EN EL SVG AUTOMÁTICAMENTE
   function crearHacesDeLuz() {
     const svgNS = "http://www.w3.org/2000/svg";
 
-    // Asegurar que exista <defs> en el SVG
     let defs = svg.querySelector("defs");
     if (!defs) {
       defs = document.createElementNS(svgNS, "defs");
       svg.prepend(defs);
     }
 
-    // Degradado vertical (brillante en el foco y se desvanece hacia arriba)
     const grad = document.createElementNS(svgNS, "linearGradient");
     grad.setAttribute("id", "gradiente-faro");
     grad.setAttribute("x1", "0%");
-    grad.setAttribute("y1", "100%"); // Base en el faro
+    grad.setAttribute("y1", "100%");
     grad.setAttribute("x2", "0%");
-    grad.setAttribute("y2", "0%");   // Punta hacia arriba
+    grad.setAttribute("y2", "0%"); 
 
     grad.innerHTML = `
       <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.75" />
@@ -29,7 +26,6 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
     defs.appendChild(grad);
 
-    // Filtro de desenfoque suave para que la luz no tenga bordes duros
     const blur = document.createElementNS(svgNS, "filter");
     blur.setAttribute("id", "blur-faro");
     blur.setAttribute("x", "-30%");
@@ -39,17 +35,14 @@ document.addEventListener("DOMContentLoaded", () => {
     blur.innerHTML = `<feGaussianBlur stdDeviation="8" />`;
     defs.appendChild(blur);
 
-    // Grupo contenedor para ambos conos de luz
     const grupoHaces = document.createElementNS(svgNS, "g");
     grupoHaces.setAttribute("id", "haces-delanteros");
     grupoHaces.setAttribute("filter", "url(#blur-faro)");
 
-    // Cono Izquierdo (nace en el faro izquierdo X:120..180, Y:105 y se abre hacia arriba Y:-40)
     const conoIzq = document.createElementNS(svgNS, "polygon");
     conoIzq.setAttribute("points", "122,108 180,92 215,-40 70,-40");
     conoIzq.setAttribute("fill", "url(#gradiente-faro)");
 
-    // Cono Derecho (nace en el faro derecho X:370..430, Y:105 y se abre hacia arriba Y:-40)
     const conoDer = document.createElementNS(svgNS, "polygon");
     conoDer.setAttribute("points", "370,92 428,108 480,-40 335,-40");
     conoDer.setAttribute("fill", "url(#gradiente-faro)");
@@ -57,33 +50,26 @@ document.addEventListener("DOMContentLoaded", () => {
     grupoHaces.appendChild(conoIzq);
     grupoHaces.appendChild(conoDer);
 
-    // Insertar los haces justo detrás de los focos para que el cristal quede nítido encima
     lucesDelanteras.parentNode.insertBefore(grupoHaces, lucesDelanteras);
     return grupoHaces;
   }
 
   const hacesDelanteros = crearHacesDeLuz();
 
-  // 2. ESTADO INICIAL EN REPOSO (Faros y haces apagados)
   function prepararEstadoInicial() {
     gsap.set(lucesDelanteras, { opacity: 0.15, filter: "none" });
     gsap.set(hacesDelanteros, {
       opacity: 0,
       scaleY: 0.2,
-      transformOrigin: "50% 100%" // Crece desde el faro hacia arriba
+      transformOrigin: "50% 100%"
     });
 
-    // Ocultar el grupo de sables generado por JS
     if (sablesData && sablesData.contenedorSables) {
       gsap.set(sablesData.contenedorSables, { opacity: 0 });
     }
-
-    // Si tampoco quieres ver los cables base del SVG antes de simular, apágalos aquí:
     if (grupoCablesOriginal) {
-      gsap.set(grupoCablesOriginal, { opacity: 0 }); // O pon 0.15 si prefieres verlos muy tenues
+      gsap.set(grupoCablesOriginal, { opacity: 0 }); 
     }
-    
-    // En prepararEstadoInicial():
     if (rectanguloEncOriginal) {
       gsap.killTweensOf(rectanguloEncOriginal);
       gsap.set(rectanguloEncOriginal, { opacity: 0 });
@@ -94,11 +80,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // 3. MÓDULO 1: ANIMACIÓN DE ARRANQUE (Encendido de faros + proyección cónica)
   function animarArranqueLuces() {
     const tl = gsap.timeline();
 
-    // Destello rápido de encendido de los focos
     tl.to(lucesDelanteras, {
       opacity: 1,
       filter: "drop-shadow(0 0 12px #E0F2FE)",
@@ -106,8 +90,6 @@ document.addEventListener("DOMContentLoaded", () => {
     })
     .to(lucesDelanteras, { opacity: 0.4, duration: 0.08 })
     .to(lucesDelanteras, { opacity: 1, duration: 0.25 })
-
-    // Proyección del haz cónico hacia arriba simultáneamente
     .to(hacesDelanteros, {
       opacity: 1,
       scaleY: 1,
@@ -119,7 +101,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   //----------------------------------------------------------------------------------------
 
-  // --- MÓDULO 2: HUELLAS DINÁMICAS, GLOW DE CURVAS Y RODADURA DE LLANTAS ---
   const arcosGlowLlantas = [];
   const clipsLlantasPorId = {};
 
@@ -134,7 +115,6 @@ document.addEventListener("DOMContentLoaded", () => {
         svgEl.prepend(defs);
       }
 
-      // Limpiar filtros, máscaras, gradientes y capas de glow previos
       [
         "glow-curva-externa",
         "glow-curva-media",
@@ -161,7 +141,6 @@ document.addEventListener("DOMContentLoaded", () => {
         defs.appendChild(f);
       };
 
-      // Menos ancho en X, manteniendo altura/dispersión vertical (Y)
       crearBlur("glow-curva-externa", 6.5, 4.5);
       crearBlur("glow-curva-media", 1.5, 1.8);
       crearBlur("glow-llanta-centro", 10, 6.5);
@@ -189,7 +168,6 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
-        // 1. Recorte (clipPath) exacto con la forma de la llanta
         const clipId = `clip-${id}`;
         const clipExistente = document.getElementById(clipId);
         if (clipExistente) clipExistente.remove();
@@ -205,11 +183,9 @@ document.addEventListener("DOMContentLoaded", () => {
         defs.appendChild(clip);
         clipsLlantasPorId[id] = clipId;
 
-        // 2. Contenedor recortado sobre la llanta para huellas + luz interna sutil
         const grupoRecortado = document.createElementNS(svgNS, "g");
         grupoRecortado.setAttribute("clip-path", `url(#${clipId})`);
 
-        // 3. Tira amplia de labrado con rombos entrelazados
         const tiraHuellas = document.createElementNS(svgNS, "g");
         const pasoY = 12;
         const pasoX = 9;
@@ -239,11 +215,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         grupoRecortado.appendChild(tiraHuellas);
 
-        // 4. Conectar curva de iluminación (#iluminacionllanta1..4)
         const numLlanta = id.replace("llanta", "");
         const curvaOriginal = document.getElementById(`iluminacionllanta${numLlanta}`);
 
-        // Llantas 1 y 3 a la izquierda (-X); 2 y 4 a la derecha (+X)
         const esIzquierda = numLlanta === "1" || numLlanta === "3";
         const dirExterior = esIzquierda ? -1 : 1;
 
@@ -257,7 +231,6 @@ document.addEventListener("DOMContentLoaded", () => {
             const rampaId = `rampa-llanta-${id}`;
             const burbujaGradId = `burbuja-llanta-${id}`;
 
-            // Máscara vertical (se mantiene igual en Y)
             const grad = document.createElementNS(svgNS, "linearGradient");
             grad.setAttribute("id", gradId);
             grad.setAttribute("gradientUnits", "userSpaceOnUse");
@@ -284,7 +257,6 @@ document.addEventListener("DOMContentLoaded", () => {
             maskDisp.innerHTML = `<rect x="${bbox.x - 90}" y="${bbox.y - 30}" width="${bbox.width + 180}" height="${bbox.height + 60}" fill="url(#${gradId})"/>`;
             defs.appendChild(maskDisp);
 
-            // Rampa lateral más corta en X (36px en vez de 64px)
             const xBorde = esIzquierda ? bbox.x : bbox.x + bbox.width;
             const xFin = xBorde + dirExterior * 36;
             const rampa = document.createElementNS(svgNS, "linearGradient");
@@ -303,7 +275,6 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
             defs.appendChild(rampa);
 
-            // Burbuja más pegada al borde y más angosta en X (rx), conservando ry
             const gradBurbuja = document.createElementNS(svgNS, "radialGradient");
             gradBurbuja.setAttribute("id", burbujaGradId);
             gradBurbuja.setAttribute("cx", esIzquierda ? "82%" : "18%");
@@ -328,7 +299,6 @@ document.addEventListener("DOMContentLoaded", () => {
             burbuja.setAttribute("filter", "url(#glow-curva-externa)");
             burbuja.setAttribute("mask", `url(#${maskId})`);
 
-            // 1) Transición fría oscura hacia el fondo (#000717)
             const pAzulOscuro = document.createElementNS(svgNS, "path");
             pAzulOscuro.setAttribute("d", dCurva);
             pAzulOscuro.setAttribute("stroke", "#012577");
@@ -338,7 +308,6 @@ document.addEventListener("DOMContentLoaded", () => {
             pAzulOscuro.setAttribute("filter", "url(#glow-llanta-centro)");
             pAzulOscuro.setAttribute("mask", `url(#${maskId})`);
 
-            // 2) Dispersión centrada con rampa multicolor (ancho reducido)
             const pCentroDispersion = document.createElementNS(svgNS, "path");
             pCentroDispersion.setAttribute("d", dCurva);
             pCentroDispersion.setAttribute("stroke", `url(#${rampaId})`);
@@ -348,7 +317,6 @@ document.addEventListener("DOMContentLoaded", () => {
             pCentroDispersion.setAttribute("filter", "url(#glow-llanta-centro)");
             pCentroDispersion.setAttribute("mask", `url(#${maskId})`);
 
-            // 3) Cuerpo azul #0257DD bien visible
             const pAzulCuerpo = document.createElementNS(svgNS, "path");
             pAzulCuerpo.setAttribute("d", dCurva);
             pAzulCuerpo.setAttribute("stroke", "#0257DD");
@@ -357,7 +325,6 @@ document.addEventListener("DOMContentLoaded", () => {
             pAzulCuerpo.setAttribute("transform", `translate(${dirExterior * 3}, 0)`);
             pAzulCuerpo.setAttribute("filter", "url(#glow-curva-externa)");
 
-            // 4) Puente cian claro muy contenido
             const pCianPuente = document.createElementNS(svgNS, "path");
             pCianPuente.setAttribute("d", dCurva);
             pCianPuente.setAttribute("stroke", "#7DD3FC");
@@ -366,7 +333,6 @@ document.addEventListener("DOMContentLoaded", () => {
             pCianPuente.setAttribute("transform", `translate(${dirExterior * 1.2}, 0)`);
             pCianPuente.setAttribute("filter", "url(#glow-curva-media)");
 
-            // 5) Filo blanco nítido (sin tocar)
             const pTrazo = document.createElementNS(svgNS, "path");
             pTrazo.setAttribute("d", dCurva);
             pTrazo.setAttribute("stroke", "#FFFFFF");
@@ -374,7 +340,6 @@ document.addEventListener("DOMContentLoaded", () => {
             pTrazo.setAttribute("stroke-opacity", "0.96");
             pTrazo.setAttribute("filter", "url(#glow-curva-media)");
 
-            // 6) Reflejo sutil hacia el interior de la llanta
             const pReflejoInterior = document.createElementNS(svgNS, "path");
             pReflejoInterior.setAttribute("d", dCurva);
             pReflejoInterior.setAttribute("stroke", "#FFFFFF");
@@ -398,7 +363,6 @@ document.addEventListener("DOMContentLoaded", () => {
         pistasAnimables.push(tiraHuellas);
       });
 
-      // 5. Conectar curvas de iluminación de los visores (#iluminacionvisor1 y #iluminacionvisor2)
       const configuracionVisores = [
         { id: "iluminacionvisor1", dirExterior: -1 },
         { id: "iluminacionvisor2", dirExterior: 1 },
@@ -463,7 +427,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const pistasLlantas = crearHuellasLlantas();
 
-  // Ocultar al iniciar la página
   if (arcosGlowLlantas.length > 0) {
     gsap.set(arcosGlowLlantas, { opacity: 0 });
   }
@@ -489,7 +452,6 @@ document.addEventListener("DOMContentLoaded", () => {
       gsap.killTweensOf(arcosGlowLlantas);
       gsap.set(arcosGlowLlantas, { opacity: 0 });
 
-      // Enciende las curvas con glow hacia afuera y leve reflejo hacia adentro
       tl.to(arcosGlowLlantas, {
         opacity: 1,
         duration: 0.25,
@@ -503,7 +465,6 @@ document.addEventListener("DOMContentLoaded", () => {
         repeat: 5,
         ease: "sine.inOut"
       }, 0.4)
-      // Se apagan al cerrar los 4.5s de la fase de llantas
       .to(arcosGlowLlantas, {
         opacity: 0,
         duration: duracionFadeOut,
@@ -516,7 +477,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   //-----------------------------------------------------------------------------------
 
-  // --- MÓDULO 3: HACES CÓNICOS Y ENCENDIDO DE LUCES DE FRENO ---
   const lucesFrenos = document.getElementById("lucesfrenos");
 
   function crearHacesFrenos() {
@@ -530,19 +490,17 @@ document.addEventListener("DOMContentLoaded", () => {
       svgEl.prepend(defs);
     }
 
-    // Limpiar previos si se re-ejecuta
     ["gradiente-freno", "blur-freno", "haces-frenos"].forEach((id) => {
       const prev = document.getElementById(id);
       if (prev) prev.remove();
     });
 
-    // Degradado vertical de arriba (en el foco trasero) hacia abajo (se desvanece)
     const grad = document.createElementNS(svgNS, "linearGradient");
     grad.setAttribute("id", "gradiente-freno");
     grad.setAttribute("x1", "0%");
-    grad.setAttribute("y1", "0%");   // Base en el foco rojo
+    grad.setAttribute("y1", "0%");  
     grad.setAttribute("x2", "0%");
-    grad.setAttribute("y2", "100%"); // Punta proyectada hacia abajo
+    grad.setAttribute("y2", "100%");
 
     grad.innerHTML = `
       <stop offset="0%" stop-color="#EF4444" stop-opacity="0.72" />
@@ -585,13 +543,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const hacesFrenos = crearHacesFrenos();
 
-  // Asegurar estado inicial apagado al cargar
   if (lucesFrenos) gsap.set(lucesFrenos, { opacity: 0.2, filter: "none" });
   if (hacesFrenos) {
     gsap.set(hacesFrenos, {
       opacity: 0,
       scaleY: 0.2,
-      transformOrigin: "50% 0%" // Crece desde el foco hacia abajo
+      transformOrigin: "50% 0%" 
     });
   }
 
@@ -606,7 +563,6 @@ document.addEventListener("DOMContentLoaded", () => {
         duration: 0.2
       }, 0);
     }
-
     if (hacesFrenos) {
       gsap.set(hacesFrenos, {
         opacity: 0,
@@ -625,7 +581,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   //-------------------------------------------------------------------------------------------
 
-  // --- MÓDULO 4: CABLES CON NÚCLEO BLANCO + HALO INTENSO (ESTILO SABLE DE LUZ) ---
   const cableCeleste = document.getElementById("cableceleste");
   const cableNaranja = document.getElementById("cablenaranga");
   const grupoCablesOriginal = document.getElementById("cables");
@@ -641,13 +596,11 @@ document.addEventListener("DOMContentLoaded", () => {
       svgEl.prepend(defs);
     }
 
-    // Limpiar previos
     ["halo-externo", "halo-medio", "nucleo-brillo", "cables-sable"].forEach((id) => {
       const prev = document.getElementById(id);
       if (prev) prev.remove();
     });
 
-    // Filtros de desenfoque por capa
     const crearBlur = (id, stdDev) => {
       const f = document.createElementNS(svgNS, "filter");
       f.setAttribute("id", id);
@@ -692,7 +645,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const d = el.getAttribute("d");
       const grupoCable = document.createElementNS(svgNS, "g");
 
-      // 1. Halo externo (ancho y difuso)
       const pExterno = document.createElementNS(svgNS, "path");
       pExterno.setAttribute("d", d);
       pExterno.setAttribute("stroke", externo);
@@ -700,7 +652,6 @@ document.addEventListener("DOMContentLoaded", () => {
       pExterno.setAttribute("stroke-opacity", "0.55");
       pExterno.setAttribute("filter", "url(#halo-externo)");
 
-      // 2. Capa media (color vibrante)
       const pMedio = document.createElementNS(svgNS, "path");
       pMedio.setAttribute("d", d);
       pMedio.setAttribute("stroke", medio);
@@ -708,7 +659,6 @@ document.addEventListener("DOMContentLoaded", () => {
       pMedio.setAttribute("stroke-opacity", "0.95");
       pMedio.setAttribute("filter", "url(#halo-medio)");
 
-      // 3. Núcleo interno (casi blanco)
       const pNucleo = document.createElementNS(svgNS, "path");
       pNucleo.setAttribute("d", d);
       pNucleo.setAttribute("stroke", nucleo);
@@ -716,7 +666,6 @@ document.addEventListener("DOMContentLoaded", () => {
       pNucleo.setAttribute("stroke-opacity", "1");
       pNucleo.setAttribute("filter", "url(#nucleo-brillo)");
 
-      // Configurar recorrido (stroke-dasharray) en las 3 capas del cable
       [pExterno, pMedio, pNucleo].forEach((pathCapa) => {
         const len = pathCapa.getTotalLength();
         pathCapa.style.strokeDasharray = `${len}`;
@@ -745,9 +694,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!sablesData) return tl;
 
     const { contenedorSables, trazosAnimables } = sablesData;
-    const duracionActiva = 4.5; // Misma duración que duracionRodadura
+    const duracionActiva = 4.5; 
 
-    // Ocultos antes de arrancar
     gsap.set(contenedorSables, { opacity: 0 });
     trazosAnimables.forEach((p) => {
       const len = p.getTotalLength();
@@ -755,7 +703,6 @@ document.addEventListener("DOMContentLoaded", () => {
       p.style.strokeDashoffset = `${len}`;
     });
 
-    // Aparecen ya encendidos y recorren el trayecto a la par (sin stagger)
     tl.to(contenedorSables, {
       opacity: 1,
       duration: 0.2,
@@ -766,7 +713,6 @@ document.addEventListener("DOMContentLoaded", () => {
       duration: 1.1,
       ease: "power2.out"
     }, 0)
-    // Pulso energético mientras las llantas siguen rodando
     .to(contenedorSables, {
       opacity: 0.85,
       duration: 0.3,
@@ -774,7 +720,6 @@ document.addEventListener("DOMContentLoaded", () => {
       repeat: 5,
       ease: "sine.inOut"
     }, 0.6)
-    // Al terminar la animación de las llantas, vuelven a ocultarse
     .to(contenedorSables, {
       opacity: 0,
       duration: 0.35,
@@ -785,7 +730,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   //-------------------------------------------------------------------------------------
 
-  // --- MÓDULO 5: ENCENDIDO CELESTE DEL MÓDULO DE CHIPS (#chip) ---
   const grupoChipOriginal = document.getElementById("chip");
 
   function crearCapaChipCeleste() {
@@ -799,13 +743,11 @@ document.addEventListener("DOMContentLoaded", () => {
       svgEl.prepend(defs);
     }
 
-    // Limpiar previos si se re-ejecuta
     ["glow-chip-celeste", "chip-celeste"].forEach((id) => {
       const prev = document.getElementById(id);
       if (prev) prev.remove();
     });
 
-    // Filtro celeste eléctrico similar al de los cables celestes
     const filtroChip = document.createElementNS(svgNS, "filter");
     filtroChip.setAttribute("id", "glow-chip-celeste");
     filtroChip.setAttribute("x", "-70%");
@@ -837,13 +779,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const d = origPath.getAttribute("d");
       if (!d) return;
 
-      // Capa celeste vibrante (mismo tono cian que los cables)
       const pCeleste = document.createElementNS(svgNS, "path");
       pCeleste.setAttribute("d", d);
       pCeleste.setAttribute("stroke", "#00E5FF");
       pCeleste.setAttribute("stroke-width", "2.4");
 
-      // Hilo central casi blanco para que brille con fuerza sobre el dorado
       const pCentro = document.createElementNS(svgNS, "path");
       pCentro.setAttribute("d", d);
       pCentro.setAttribute("stroke", "#F0F9FF");
@@ -866,7 +806,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const chipData = crearCapaChipCeleste();
 
-  // Asegurar oculto en reposo
   if (chipData && chipData.capaChip) {
     gsap.set(chipData.capaChip, { opacity: 0 });
   }
@@ -876,7 +815,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!chipData) return tl;
 
     const { capaChip, trazosChip } = chipData;
-    const duracionActiva = 4.5; // Misma duración que los cables y la rodadura
+    const duracionActiva = 4.5; 
 
     gsap.set(capaChip, { opacity: 0 });
     trazosChip.forEach((p) => {
@@ -885,7 +824,6 @@ document.addEventListener("DOMContentLoaded", () => {
       p.style.strokeDashoffset = `${len}`;
     });
 
-    // 1. Aparece encendido en celeste y recorre pines + núcleo del chip
     tl.to(capaChip, {
       opacity: 1,
       duration: 0.2,
@@ -897,7 +835,6 @@ document.addEventListener("DOMContentLoaded", () => {
       stagger: 0.03,
       ease: "power2.out"
     }, 0)
-    // 2. Pulso energético sutil mientras fluye la energía
     .to(capaChip, {
       opacity: 0.8,
       duration: 0.3,
@@ -905,7 +842,6 @@ document.addEventListener("DOMContentLoaded", () => {
       repeat: 5,
       ease: "sine.inOut"
     }, 0.55)
-    // 3. Se apaga al mismo tiempo que los cables al cerrar la fase
     .to(capaChip, {
       opacity: 0,
       duration: 0.35,
@@ -916,7 +852,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   //------------------------------------------------------------------------------------
 
-  // --- MÓDULO 6: ENCENDIDO CON RELLENO CELESTE DEL SUPERCAPACITOR (#9celdascelestes) ---
   const grupoCeldasOriginal = document.getElementById("9celdascelestes");
 
   function crearCapaSupercapacitorCeleste() {
@@ -930,13 +865,11 @@ document.addEventListener("DOMContentLoaded", () => {
       svgEl.prepend(defs);
     }
 
-    // Limpiar previos si se re-ejecuta
     ["glow-supercap-celeste", "grad-celda-carga", "supercapacitor-celeste"].forEach((id) => {
       const prev = document.getElementById(id);
       if (prev) prev.remove();
     });
 
-    // Degradado de carga celeste intenso (brillo cian vivo con centro luminoso)
     const gradCelda = document.createElementNS(svgNS, "linearGradient");
     gradCelda.setAttribute("id", "grad-celda-carga");
     gradCelda.setAttribute("x1", "0%");
@@ -950,7 +883,6 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
     defs.appendChild(gradCelda);
 
-    // Filtro de iluminación cian para relleno + borde
     const filtroSupercap = document.createElementNS(svgNS, "filter");
     filtroSupercap.setAttribute("id", "glow-supercap-celeste");
     filtroSupercap.setAttribute("x", "-60%");
@@ -996,7 +928,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const supercapData = crearCapaSupercapacitorCeleste();
 
-  // Oculto en reposo
   if (supercapData && supercapData.capaSupercap) {
     gsap.set(supercapData.capaSupercap, { opacity: 0 });
   }
@@ -1007,16 +938,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const { capaSupercap, celdasAnimables } = supercapData;
     const duracionTotalFase = 4.5;
-    const retrasoEnFase = 0; // Coincide con .add(animarSupercapacitorCeleste(), "faseLlantas")
+    const retrasoEnFase = 0;
     const duracionFadeOut = 0.35;
     const tiempoApagado = duracionTotalFase - retrasoEnFase - duracionFadeOut; // 4.15s
 
-    // Limpiar cualquier tween residual previo en capaSupercap
     gsap.killTweensOf(capaSupercap);
     gsap.set(capaSupercap, { opacity: 0 });
     gsap.set(celdasAnimables, { opacity: 0 });
 
-    // 1. Muestra el contenedor y carga las filas de celdas en celeste brillante
     tl.to(capaSupercap, {
       opacity: 1,
       duration: 0.15,
@@ -1028,15 +957,13 @@ document.addEventListener("DOMContentLoaded", () => {
       stagger: 0.14,
       ease: "power2.out"
     }, 0.05)
-    // 2. Pulso suave mientras dura la fase
     .to(capaSupercap, {
       opacity: 0.82,
       duration: 0.3,
       yoyo: true,
-      repeat: 5, // Termina en 0.75 + (6 * 2 * 0.3) = 4.35s, o ajusta a 4 para terminar antes del fadeOut
+      repeat: 5, 
       ease: "sine.inOut"
     }, 0.75)
-    // 3. Apagado sincronizado al mismo tiempo que los cables y el chip
     .to(capaSupercap, {
       opacity: 0,
       duration: duracionFadeOut,
@@ -1048,7 +975,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   //---------------------------------------------------------------------------------------
 
-  // --- MÓDULO 7: ENCENDIDO CON NÚCLEO BLANCO + HALO NARANJA DE #rectanguloEnc ---
   const rectanguloEncOriginal = document.getElementById("rectanguloEnc");
 
   function crearCapaRectanguloNaranja() {
@@ -1067,7 +993,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (prev) prev.remove();
     });
 
-    // Degradado con centro cálido claro y bordes naranja intenso (sin borde blanco)
     const gradRect = document.createElementNS(svgNS, "linearGradient");
     gradRect.setAttribute("id", "grad-rect-sable-naranja");
     gradRect.setAttribute("x1", "0%");
@@ -1083,7 +1008,6 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
     defs.appendChild(gradRect);
 
-    // Filtro de halo externo naranja
     const filtroHalo = document.createElementNS(svgNS, "filter");
     filtroHalo.setAttribute("id", "glow-rect-halo");
     filtroHalo.setAttribute("x", "-90%");
@@ -1093,7 +1017,6 @@ document.addEventListener("DOMContentLoaded", () => {
     filtroHalo.innerHTML = `<feGaussianBlur stdDeviation="8" />`;
     defs.appendChild(filtroHalo);
 
-    // Filtro de luz interior difusa
     const filtroNucleo = document.createElementNS(svgNS, "filter");
     filtroNucleo.setAttribute("id", "glow-rect-nucleo");
     filtroNucleo.setAttribute("x", "-60%");
@@ -1108,7 +1031,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const d = rectanguloEncOriginal.getAttribute("d");
     if (d) {
-      // 1. Halo exterior naranja difuso
       const pHalo = document.createElementNS(svgNS, "path");
       pHalo.setAttribute("d", d);
       pHalo.setAttribute("fill", "#FF6A00");
@@ -1116,13 +1038,11 @@ document.addEventListener("DOMContentLoaded", () => {
       pHalo.setAttribute("stroke", "none");
       pHalo.setAttribute("filter", "url(#glow-rect-halo)");
 
-      // 2. Cuerpo con degradado cálido en el centro
       const pCuerpo = document.createElementNS(svgNS, "path");
       pCuerpo.setAttribute("d", d);
       pCuerpo.setAttribute("fill", "url(#grad-rect-sable-naranja)");
       pCuerpo.setAttribute("stroke", "none");
 
-      // 3. Luz interior difusa sin trazo duro
       const pNucleo = document.createElementNS(svgNS, "path");
       pNucleo.setAttribute("d", d);
       pNucleo.setAttribute("fill", "#FFFBEB");
@@ -1184,113 +1104,107 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   //-----------------------------------------------------------------------------------------
 
-function aplicarEstiloMetalicoCarcasa() {
-  const svgEl = document.querySelector("#vehiculo-container svg");
-  const grupoCarcasa = svgEl?.querySelector("#carcasa");
-  if (!grupoCarcasa || !svgEl) return;
+  function aplicarEstiloMetalicoCarcasa() {
+    const svgEl = document.querySelector("#vehiculo-container svg");
+    const grupoCarcasa = svgEl?.querySelector("#carcasa");
+    if (!grupoCarcasa || !svgEl) return;
 
-  const svgNS = "http://www.w3.org/2000/svg";
-  let defs = svgEl.querySelector("defs");
-  if (!defs) {
-    defs = document.createElementNS(svgNS, "defs");
-    svgEl.prepend(defs);
+    const svgNS = "http://www.w3.org/2000/svg";
+    let defs = svgEl.querySelector("defs");
+    if (!defs) {
+      defs = document.createElementNS(svgNS, "defs");
+      svgEl.prepend(defs);
+    }
+
+    svgEl
+      .querySelectorAll('[id^="clip-carcasa-"], #filtro-sombra-carcasa, #carcasa-sombreado-interior')
+      .forEach((el) => el.remove());
+
+    const filtro = document.createElementNS(svgNS, "filter");
+    filtro.setAttribute("id", "filtro-sombra-carcasa");
+    filtro.setAttribute("x", "-30%");
+    filtro.setAttribute("y", "-30%");
+    filtro.setAttribute("width", "160%");
+    filtro.setAttribute("height", "160%");
+    filtro.innerHTML = `<feGaussianBlur in="SourceGraphic" stdDeviation="5" />`;
+    defs.appendChild(filtro);
+
+    const capaInterior = document.createElementNS(svgNS, "g");
+    capaInterior.setAttribute("id", "carcasa-sombreado-interior");
+    capaInterior.setAttribute("pointer-events", "none");
+
+    const idsCerrados = [
+      "Vector 23", "Vector 22", "Vector 21", "Vector 31", "Vector 32",
+      "Vector 34", "Vector 33", "Vector 36", "guardabarro-tras-izq",
+      "guardabarro-tras-der",
+
+      "c_d_c_1", "c_d_c_2", "c_d_c_3", "c_d_c_4", "c_d_c_5", "c_d_c_6",
+      "c_d_c_7", "c_d_c_8", "c_d_c_9", "c_d_c_10", "c_d_c_11", "c_d_c_12",
+      "c_d_c_13", "c_d_c_14", "c_d_c_15", "c_d_c_16", "c_d_c_17", "c_d_c_18",
+
+      "c_f_c_1", "c_f_c_2", "c_f_c_3", "c_f_c_4", "c_f_c_5", "c_f_c_6",
+      "c_f_c_7", "c_f_c_8", "c_f_c_9", "c_f_c_10", "c_f_c_11", "c_f_c_12",
+      "c_f_c_13", "c_f_c_14", "c_f_c_15",
+    ];
+
+    const obtenerGeometria = (orig) => {
+      const tag = orig.tagName.toLowerCase();
+      if (tag === "path") return orig.getAttribute("d");
+      if (tag === "circle") {
+        const cx = +orig.getAttribute("cx"), cy = +orig.getAttribute("cy"), r = +orig.getAttribute("r");
+        return `M ${cx - r} ${cy} A ${r} ${r} 0 1 0 ${cx + r} ${cy} A ${r} ${r} 0 1 0 ${cx - r} ${cy} Z`;
+      }
+      if (tag === "ellipse") {
+        const cx = +orig.getAttribute("cx"), cy = +orig.getAttribute("cy");
+        const rx = +orig.getAttribute("rx"), ry = +orig.getAttribute("ry");
+        return `M ${cx - rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx + rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx - rx} ${cy} Z`;
+      }
+      if (tag === "rect") {
+        const x = +orig.getAttribute("x"), y = +orig.getAttribute("y"), w = +orig.getAttribute("width"), h = +orig.getAttribute("height");
+        return `M ${x} ${y} H ${x + w} V ${y + h} H ${x} Z`;
+      }
+      return null;
+    };
+
+    idsCerrados.forEach((idPath, idx) => {
+      const orig = grupoCarcasa.querySelector(`[id="${CSS.escape(idPath)}"]`);
+      const d = orig ? obtenerGeometria(orig) : null;
+      if (!d) return;
+
+      const clipId = `clip-carcasa-${idx}`;
+      const clip = document.createElementNS(svgNS, "clipPath");
+      clip.setAttribute("id", clipId);
+      const clipShape = document.createElementNS(svgNS, "path");
+      clipShape.setAttribute("d", d);
+      clip.appendChild(clipShape);
+      defs.appendChild(clip);
+
+      const gPieza = document.createElementNS(svgNS, "g");
+      gPieza.setAttribute("clip-path", `url(#${clipId})`);
+
+      const base = document.createElementNS(svgNS, "path");
+      base.setAttribute("d", d);
+      base.setAttribute("fill", "#0f172a");
+      base.setAttribute("fill-opacity", "0.25");
+
+      const sombraInterior = document.createElementNS(svgNS, "path");
+      sombraInterior.setAttribute("d", d);
+      sombraInterior.setAttribute("fill", "none");
+      sombraInterior.setAttribute("stroke", "#60a5fa");
+      sombraInterior.setAttribute("stroke-width", "10");
+      sombraInterior.setAttribute("stroke-opacity", "0.22");
+      sombraInterior.setAttribute("filter", "url(#filtro-sombra-carcasa)");
+
+      gPieza.appendChild(base);
+      gPieza.appendChild(sombraInterior);
+      capaInterior.appendChild(gPieza);
+    });
+
+    grupoCarcasa.insertBefore(capaInterior, grupoCarcasa.firstChild);
   }
 
-  // Limpiar capas previas
-  svgEl
-    .querySelectorAll('[id^="clip-carcasa-"], #filtro-sombra-carcasa, #carcasa-sombreado-interior')
-    .forEach((el) => el.remove());
+  aplicarEstiloMetalicoCarcasa();
 
-  const filtro = document.createElementNS(svgNS, "filter");
-  filtro.setAttribute("id", "filtro-sombra-carcasa");
-  filtro.setAttribute("x", "-30%");
-  filtro.setAttribute("y", "-30%");
-  filtro.setAttribute("width", "160%");
-  filtro.setAttribute("height", "160%");
-  filtro.innerHTML = `<feGaussianBlur in="SourceGraphic" stdDeviation="5" />`;
-  defs.appendChild(filtro);
-
-  const capaInterior = document.createElementNS(svgNS, "g");
-  capaInterior.setAttribute("id", "carcasa-sombreado-interior");
-  capaInterior.setAttribute("pointer-events", "none");
-
-  const idsCerrados = [
-    // Base de #carcasa
-    "Vector 23", "Vector 22", "Vector 21", "Vector 31", "Vector 32",
-    "Vector 34", "Vector 33", "Vector 36", "guardabarro-tras-izq",
-    "guardabarro-tras-der",
-
-    // #detalles_detras
-    "c_d_c_1", "c_d_c_2", "c_d_c_3", "c_d_c_4", "c_d_c_5", "c_d_c_6",
-    "c_d_c_7", "c_d_c_8", "c_d_c_9", "c_d_c_10", "c_d_c_11", "c_d_c_12",
-    "c_d_c_13", "c_d_c_14", "c_d_c_15", "c_d_c_16", "c_d_c_17", "c_d_c_18",
-
-    // #detalles_delante
-    "c_f_c_1", "c_f_c_2", "c_f_c_3", "c_f_c_4", "c_f_c_5", "c_f_c_6",
-    "c_f_c_7", "c_f_c_8", "c_f_c_9", "c_f_c_10", "c_f_c_11", "c_f_c_12",
-    "c_f_c_13", "c_f_c_14", "c_f_c_15",
-  ];
-
-  const obtenerGeometria = (orig) => {
-    const tag = orig.tagName.toLowerCase();
-    if (tag === "path") return orig.getAttribute("d");
-    if (tag === "circle") {
-      const cx = +orig.getAttribute("cx"), cy = +orig.getAttribute("cy"), r = +orig.getAttribute("r");
-      return `M ${cx - r} ${cy} A ${r} ${r} 0 1 0 ${cx + r} ${cy} A ${r} ${r} 0 1 0 ${cx - r} ${cy} Z`;
-    }
-    if (tag === "ellipse") {
-      const cx = +orig.getAttribute("cx"), cy = +orig.getAttribute("cy");
-      const rx = +orig.getAttribute("rx"), ry = +orig.getAttribute("ry");
-      return `M ${cx - rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx + rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx - rx} ${cy} Z`;
-    }
-    if (tag === "rect") {
-      const x = +orig.getAttribute("x"), y = +orig.getAttribute("y"), w = +orig.getAttribute("width"), h = +orig.getAttribute("height");
-      return `M ${x} ${y} H ${x + w} V ${y + h} H ${x} Z`;
-    }
-    return null;
-  };
-
-  idsCerrados.forEach((idPath, idx) => {
-    // Busca en todo #carcasa (incluyendo subgrupos)
-    const orig = grupoCarcasa.querySelector(`[id="${CSS.escape(idPath)}"]`);
-    const d = orig ? obtenerGeometria(orig) : null;
-    if (!d) return;
-
-    const clipId = `clip-carcasa-${idx}`;
-    const clip = document.createElementNS(svgNS, "clipPath");
-    clip.setAttribute("id", clipId);
-    const clipShape = document.createElementNS(svgNS, "path");
-    clipShape.setAttribute("d", d);
-    clip.appendChild(clipShape);
-    defs.appendChild(clip);
-
-    const gPieza = document.createElementNS(svgNS, "g");
-    gPieza.setAttribute("clip-path", `url(#${clipId})`);
-
-    const base = document.createElementNS(svgNS, "path");
-    base.setAttribute("d", d);
-    base.setAttribute("fill", "#0f172a");
-    base.setAttribute("fill-opacity", "0.25");
-
-    const sombraInterior = document.createElementNS(svgNS, "path");
-    sombraInterior.setAttribute("d", d);
-    sombraInterior.setAttribute("fill", "none");
-    sombraInterior.setAttribute("stroke", "#60a5fa");
-    sombraInterior.setAttribute("stroke-width", "10");
-    sombraInterior.setAttribute("stroke-opacity", "0.22");
-    sombraInterior.setAttribute("filter", "url(#filtro-sombra-carcasa)");
-
-    gPieza.appendChild(base);
-    gPieza.appendChild(sombraInterior);
-    capaInterior.appendChild(gPieza);
-  });
-
-  grupoCarcasa.insertBefore(capaInterior, grupoCarcasa.firstChild);
-}
-
-aplicarEstiloMetalicoCarcasa();
-
-  // 4. ORQUESTADOR PRINCIPAL
   function iniciarSimulacion() {
     prepararEstadoInicial();
 
@@ -1306,23 +1220,20 @@ aplicarEstiloMetalicoCarcasa();
       }
     });
 
-    // Fase 1: Arranque de luces delanteras
     masterTimeline
     .add(animarArranqueLuces())
-    .add("faseLlantas", "-=0.3")                 // Marca el momento en que arrancan las llantas
-    .add(animarRodaduraLlantas(), "faseLlantas") // 2a. Llantas empiezan aquí
-    .add(animarCablesSableLuz(), "faseLlantas")  // 2b. Cables se despliegan al mismo tiempo
+    .add("faseLlantas", "-=0.3")                
+    .add(animarRodaduraLlantas(), "faseLlantas") 
+    .add(animarCablesSableLuz(), "faseLlantas")  
     .add(animarChipCeleste(), "faseLlantas")
     .add(animarSupercapacitorCeleste(), "faseLlantas")
     .add(animarRectanguloEncNaranja(), "faseLlantas")
-    .add(animarLucesFreno(), "faseLlantas+=2.8");// 3. Frenos entran después (ajusta +=2.8 a tu gusto)
+    .add(animarLucesFreno(), "faseLlantas+=2.8");
   }
 
-  // Inicializar al cargar y conectar el botón
   prepararEstadoInicial();
   btnSimular.addEventListener("click", iniciarSimulacion);
 
-  // Cerrar el loader cuando el navegador ya pintó el estado inicial
   const cerrarCuandoPinte = () => {
     window.SimuladorLoader?.progreso(100, "Listo");
     requestAnimationFrame(() => {

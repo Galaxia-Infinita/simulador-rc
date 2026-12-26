@@ -6,53 +6,49 @@
   <title>Simulador de Frenado Regenerativo RC</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <!-- GSAP para las animaciones del SVG -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <main class="dashboard">
-<div id="app-loader" class="app-loader" aria-live="polite" aria-busy="true">
-  <div class="loader-box">
-    <div class="loader-logo-wrap">
-      <div class="loader-aura" aria-hidden="true"></div>
-      <svg id="loader-logo-svg" class="loader-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-        <defs>
-          <radialGradient id="loader-bg" cx="50%" cy="50%" r="60%">
-            <stop offset="0%" stop-color="#0257DD" stop-opacity="0.42" />
-            <stop offset="100%" stop-color="#000717" />
-          </radialGradient>
-          <linearGradient id="loader-glow" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#FFFFFF" />
-            <stop offset="50%" stop-color="#7DD3FC" />
-            <stop offset="100%" stop-color="#0257DD" />
-          </linearGradient>
-        </defs>
-        <rect class="logo-marco" width="64" height="64" rx="14" fill="url(#loader-bg)" />
-        <g class="logo-ruedas">
-          <rect class="rueda-fl" x="11" y="14" width="8" height="14" rx="3" fill="#0257DD" />
-          <rect class="rueda-fr" x="45" y="14" width="8" height="14" rx="3" fill="#0257DD" />
-          <rect class="rueda-rl" x="11" y="37" width="8" height="14" rx="3" fill="#0257DD" />
-          <rect class="rueda-rr" x="45" y="37" width="8" height="14" rx="3" fill="#0257DD" />
-        </g>
-        <path class="logo-chasis" d="M24 10h16l5 12v22l-5 10H24l-5-10V22l5-12z" fill="#0B1324" stroke="url(#loader-glow)" stroke-width="2.4" />
-        <path class="logo-visor" d="M25 23h14l2 10H23l2-10z" fill="#0257DD" fill-opacity="0.55" />
-      </svg>
-    </div>
+    <div id="app-loader" class="app-loader" aria-live="polite" aria-busy="true">
+      <div class="loader-box">
+        <div class="loader-logo-wrap">
+          <div class="loader-aura" aria-hidden="true"></div>
+          <svg id="loader-logo-svg" class="loader-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+            <defs>
+              <radialGradient id="loader-bg" cx="50%" cy="50%" r="60%">
+                <stop offset="0%" stop-color="#0257DD" stop-opacity="0.42" />
+                <stop offset="100%" stop-color="#000717" />
+              </radialGradient>
+              <linearGradient id="loader-glow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="50%" stop-color="#7DD3FC" />
+                <stop offset="100%" stop-color="#0257DD" />
+              </linearGradient>
+            </defs>
+            <rect class="logo-marco" width="64" height="64" rx="14" fill="url(#loader-bg)" />
+            <g class="logo-ruedas">
+              <rect class="rueda-fl" x="11" y="14" width="8" height="14" rx="3" fill="#0257DD" />
+              <rect class="rueda-fr" x="45" y="14" width="8" height="14" rx="3" fill="#0257DD" />
+              <rect class="rueda-rl" x="11" y="37" width="8" height="14" rx="3" fill="#0257DD" />
+              <rect class="rueda-rr" x="45" y="37" width="8" height="14" rx="3" fill="#0257DD" />
+            </g>
+            <path class="logo-chasis" d="M24 10h16l5 12v22l-5 10H24l-5-10V22l5-12z" fill="#0B1324" stroke="url(#loader-glow)" stroke-width="2.4" />
+            <path class="logo-visor" d="M25 23h14l2 10H23l2-10z" fill="#0257DD" fill-opacity="0.55" />
+          </svg>
+        </div>
 
-    <div class="loader-meta">
-      <p id="loader-status">Inicializando simulador...</p>
-      <div class="loader-bar">
-        <div id="loader-fill" class="loader-fill"></div>
+        <div class="loader-meta">
+          <p id="loader-status">Inicializando simulador...</p>
+          <div class="loader-bar">
+            <div id="loader-fill" class="loader-fill"></div>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-</div>
-
-    <!-- COLUMNA IZQUIERDA: 2 Paneles apilados -->
+    
     <section class="panel-izquierdo">
-
-      <!-- Cuadro Superior: Controles y Botón -->
       <article class="card card-controles">
         <header class="card-header">
           <div class="card-header-title">
@@ -144,8 +140,6 @@
           ▶ Simular Rendimiento
         </button>
       </article>
-
-      <!-- Cuadro Inferior: Gráfica V(t) y 3 KPIs -->
       <article class="card card-resultados">
         <header class="card-header">
           <div class="card-header-title">
@@ -201,67 +195,44 @@
 
     </section>
 
-    <!-- COLUMNA DERECHA: Visor del Auto SVG -->
     <section class="panel-derecho">
-      <!-- Leyenda flotante superior derecha -->
       <aside class="leyenda-flotante">
         <span class="badge"><i class="dot cian"></i> Flujo de Energía</span>
         <span class="badge"><i class="dot naranja"></i> Motor / FEM</span>
         <span class="badge"><i class="dot azul"></i> Supercapacitor</span>
       </aside>
-
-      <!-- Contenedor donde pegarás el código de tu SVG exportado -->
       <div id="vehiculo-container" class="svg-wrapper">
         <svg width="550" height="900" viewBox="0 0 550 900" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g id="auto">
           <rect width="550" height="900"/>
           <g id="carcasa">
-            <!-- 1. CAPÓ / PARTE DELANTERA -->
             <path id="Vector 23" 
               d="M341.5 180H343.5C344.605 180 345.5 179.105 345.5 178V147.79C345.5 147.598 345.529 147.401 345.586 147.217C348.925 136.409 357.257 135.406 375.316 137.596C376.784 137.774 377.95 136.359 377.477 134.958C369.732 112.036 364.46 99.0559 354.648 77.8203C354.551 77.6107 354.414 77.4129 354.252 77.2491C342.021 64.9381 332.416 61.7284 311.5 61.5H236.5C216.231 61.2742 206.848 64.2958 195.182 77.2961C195.063 77.4295 194.958 77.5842 194.879 77.7447C184.248 99.2124 178.851 112.247 171.436 135.098C170.992 136.467 172.105 137.843 173.538 137.72C191.942 136.144 199.272 137.887 202.401 147.199C202.467 147.395 202.5 147.606 202.5 147.813V178C202.5 179.105 203.395 180 204.5 180H206Z" 
               fill="none" stroke="none"/>
-
-            <!-- 2. FARO / ALETA SUPERIOR DERECHA -->
             <path id="Vector 22" 
               d="M433.5 137C429.269 139.079 427.373 140.348 426.195 142.604C426.06 142.861 426 143.151 426 143.441V152C426 153.105 425.105 154 424 154H419.272C418.775 154 418.295 153.812 417.923 153.483C408.463 145.091 399.465 141.777 379.699 138.214C378.967 138.082 378.356 137.548 378.13 136.84C370.664 113.484 365.078 99.9445 354.12 79.0165C353.314 77.4761 354.717 75.6997 356.4 76.1357C396.576 86.5437 413.964 92.1865 425.869 100.409C425.957 100.47 426.04 100.538 426.116 100.612C433.665 107.916 436.398 113.587 439.443 125.279C439.48 125.424 439.502 125.579 439.506 125.729C439.653 132.163 438.092 134.465 433.5 137Z" 
               fill="none" stroke="none"/>
-
-            <!-- 3. FARO / ALETA SUPERIOR IZQUIERDA -->
             <path id="Vector 21" 
               d="M115.5 137C119.005 138.598 120.622 139.889 122.604 142.474C122.864 142.813 123 143.231 123 143.659V152C123 153.105 123.895 154 125 154H129.728C130.225 154 130.705 153.812 131.077 153.483C140.537 145.091 149.535 141.777 169.301 138.214C170.033 138.082 170.644 137.548 170.87 136.84C178.336 113.484 183.922 99.9445 194.88 79.0165C195.686 77.4761 194.283 75.6997 192.6 76.1357C152.424 86.5437 135.036 92.1865 123.131 100.409C123.043 100.47 122.96 100.538 122.884 100.612C115.335 107.916 112.602 113.587 109.557 125.279C109.52 125.424 109.498 125.579 109.494 125.729C109.347 132.163 110.908 134.465 115.5 137Z" 
               fill="none" stroke="none"/>
-
-            <!-- 4. PARABRISAS / PUENTE SUPERIOR -->
             <path id="parabrisas-puente" 
               d="M118.5 336.5C124.296 322.592 135.81 317.884 171 315C249.561 307.785 295.784 309.628 379 315C413.291 316.509 424.599 321.44 432 336.5L431.41 358C423 345 412 340 379 338C295 333 250 333 171 338C136 340 125 345 118.59 358Z" 
               fill="none" stroke="none"/>
-
-            <!-- 5. LATERAL / FALDÓN IZQUIERDO -->
             <path id="Vector 31" 
               d="M196 274C193.606 284.659 189.629 288.748 175.5 291C150.756 293.679 136.497 296.202 118.59 302.5C115.985 303.416 113.303 304.412 110.5 305.5C97.8729 312.564 93.9118 320.109 92 339.5V528C93.4273 535.956 94.6355 540.351 98 548C88.2816 551.261 84.8861 553.495 80 557C78.69 562.504 78.8409 565.255 83.5 568.5H106C112.581 583.428 117.092 589.209 128 590.5C152.646 592.72 157.942 597.837 158.5 611V528H137C127.378 526.238 126.556 522.122 125.5 514.5V384.5C127.188 374.166 130.817 370.718 139.5 366.5H128.5C122.491 365.504 120.173 363.803 118.59 358V302.5L196 274Z" 
               fill="none" stroke="none"/>
-
-            <!-- 6. LATERAL / FALDÓN DERECHO -->
             <path id="Vector 32" 
               d="M354 274C356.394 284.659 360.371 288.748 374.5 291C399.244 293.679 413.503 296.202 431.41 302.5C434.015 303.416 436.697 304.412 439.5 305.5C452.127 312.564 456.088 320.109 458 339.5V528C456.573 535.956 455.365 540.351 452 548C461.718 551.261 465.114 553.495 470 557C471.31 562.504 471.159 565.255 466.5 568.5H444C437.419 583.428 432.908 589.209 422 590.5C397.354 592.72 392.058 597.837 391.5 611V528H413C422.622 526.238 423.444 522.122 424.5 514.5V384.5C422.812 374.166 419.183 370.718 410.5 366.5H421.5C427.509 365.504 429.827 363.803 431.41 358V302.5L354 274Z" 
               fill="none" stroke="none"/>
-
-            <!-- 7. GUARDABARRO INTERIOR TRASERO IZQUIERDO -->
             <path id="guardabarro-tras-izq" 
               d="M118.5 587C122.403 590.804 123.939 594.016 123.5 605C132.5 618.5 130.5 721 123.5 736.5L146 739L158.5 730V611C157.942 597.837 152.646 592.72 128 590.5Z" 
               fill="none" stroke="none"/>
-
-            <!-- 8. GUARDABARRO INTERIOR TRASERO DERECHO -->
             <path id="guardabarro-tras-der" 
               d="M432.5 587C428.161 590.307 426.604 593.648 427 605C414.5 623.5 414.5 718 427 736.5L404 739L391.5 730V611C392.058 597.837 397.354 592.72 422 590.5Z" 
               fill="none" stroke="none"/>
-
-            <!-- 9. ESQUINA TRASERA DERECHA -->
             <path id="Vector 34" 
               d="M428 760C435.81 760.767 438.666 762.726 440.5 769.5C439.412 782.358 437.545 787.853 433 796C421.544 806.487 412.78 810.704 394 816H386.5L391.5 796C393.248 791.395 399.066 788.352 417 782.5C422.894 775.632 425.076 770.433 428 760Z" 
               fill="none" stroke="none"/>
-
-            <!-- 10. ESQUINA TRASERA IZQUIERDA -->
             <path id="Vector 33" 
               d="M122 760C114.19 760.767 111.334 762.726 109.5 769.5C110.588 782.358 112.455 787.853 117 796C128.456 806.487 137.22 810.704 156 816H163.5L158.5 796C156.752 791.395 150.934 788.352 133 782.5C127.106 775.632 124.924 770.433 122 760Z" 
               fill="none" stroke="none"/>
